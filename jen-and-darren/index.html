@@ -20,7 +20,7 @@ main{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 main img{display:block;min-height:0;min-width:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 main a:hover img,main button:hover img{transform:scale(1.03)}
 .grid{grid-template-columns:repeat(4,1fr);gap:10px}
-.grid button{width:100%;min-width:0;aspect-ratio:1;overflow:hidden;background:#edeae4}
+.grid a{width:100%;min-width:0;aspect-ratio:1;overflow:hidden;background:#edeae4}
 dialog{padding:0;background:#151613;color:white;border:0;width:100%;max-width:none;height:100dvh;max-height:none}
 dialog[open]{display:grid;grid-template-rows:1fr 64px;place-items:center}
 body:has(dialog[open]){overflow:hidden}
@@ -54,7 +54,7 @@ h2{display:flex;justify-content:space-between;align-items:center;margin-top:15px
 h2:after{content:'↗';font:22px system-ui;color:#88694b}
 .label{padding-bottom:14px;border-bottom:1px solid #cccaba;margin-bottom:22px}
 .grid{gap:8px}
-.grid button{position:relative}
+.grid a{position:relative}
 .grid img{position:absolute;inset:0}
 footer{margin-top:56px;padding-top:25px;border-top:1px solid #cccaba;text-align:center;font:italic 22px Georgia}
 @media(max-width:700px){
@@ -75,12 +75,15 @@ nav small{margin-left:auto;margin-right:18px}
 #theme:hover{border-color:currentColor}
 .dark .moon,html:not(.dark) .sun{display:none}
 html.dark,.dark body{background:#141915;color:#f6f1e6;color-scheme:dark}
-.dark header:not(.inside),.dark .cover,.dark .grid button{background:#232c25}
+.dark header:not(.inside),.dark .cover,.dark .grid a{background:#232c25}
 .dark small,.dark .intro p,.dark .label{color:#c2ccb9}
 .dark h1 i,.dark h2:after,.dark #theme{color:#e6be8c}
 .dark footer,.dark .label,.dark #theme:not(:hover){border-color:#536053}
 .dark .cover:after{background:#202922;color:#f6f1e6}
 .dark dialog{background:#090c0a;color:#f6f1e6}
+#share{position:absolute;top:14px;left:14px;display:flex;gap:8px}
+#share>*{background:#151613cc;border:1px solid #ffffff50;border-radius:24px;padding:0 14px;height:44px;width:auto;display:flex;align-items:center;font-size:14px}
+#share>*:hover{background:#343c34}
 </style>
 <script>
 try{document.documentElement.classList.toggle('dark',localStorage.getItem('theme')==='dark')}catch{}
@@ -94,7 +97,7 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('theme
 <header><div class="intro"><small>The photo collection</small><h1>Jennifer <br><i>&amp;</i> Darren</h1><p></p></div><img class="hero" src="proposal/30.jpg" alt="Jennifer and Darren · 两人的合影"></header>
 <div class="label">Albums &nbsp; / &nbsp; 相册</div>
 <main></main><footer>Jennifer &amp; Darren</footer>
-<dialog aria-label="照片 / Photo"><button id="close" aria-label="关闭 / Close">×</button><img alt=""><div><button id="prev" aria-label="上一张 / Previous">←</button><output></output><button id="next" aria-label="下一张 / Next">→</button></div></dialog>
+<dialog aria-label="照片 / Photo"><button id="close" aria-label="关闭 / Close">×</button><img alt=""><div id="share"><button id="copy" aria-live="polite">复制链接 · Copy link</button><a id="jpeg" target="_blank" rel="noopener">图片 · JPG ↗</a></div><div><button id="prev" aria-label="上一张 / Previous">←</button><output></output><button id="next" aria-label="下一张 / Next">→</button></div></dialog>
 <script>
 const albums={proposal:['Proposal','求婚',119,20],engagement:['Engagement','订婚',120,25],wedding:['Wedding','婚礼',0,0]};
 const $=s=>document.querySelector(s),main=$('main'),viewer=$('dialog');
@@ -116,8 +119,15 @@ themeButton.onclick=()=>{
 };
 let key,index,total;
 function render(){
- viewer.close();
- key=location.hash.slice(1);
+ const [album,number,...extra]=location.hash.slice(1).split('/');
+ const photo=Number(number);
+ const valid=Object.hasOwn(albums,album)&&!extra.length&&Number.isInteger(photo)&&photo>0&&photo<=albums[album][2];
+ if(!valid) viewer.close();
+ if(key===album){
+  if(valid) show(photo);
+  return;
+ }
+ key=album;
  const active=Object.hasOwn(albums,key);
  $('#back').href=active?'index.html':'../index.html';
  $('#back').textContent=active?'← Albums · 相册':'← Ling Yu';
@@ -135,21 +145,44 @@ function render(){
  const [en,cn,n]=albums[key];total=n;
  $('p').textContent=en+' · '+cn+' / '+(n?n+' photos':'Coming soon · 敬请期待');
  for(let i=1;i<=n;i++){
- const b=document.createElement('button');
+ const b=document.createElement('a');
+ b.href='#'+key+'/'+i;
  b.innerHTML='<img loading="lazy" src="'+key+'/thumb/'+i+'.jpg" alt="'+en+' · '+cn+' '+i+'">';
- b.onclick=()=>{show(i);viewer.showModal()};
+
  main.append(b);
  }
  }
  window.scrollTo(0,0);
+ if(valid)show(photo);
 }
+let copyTimer;
+const copyButton=$('#copy'),copyLabel=copyButton.textContent;
 function show(i){
  index=(i-1+total)%total+1;
- $('dialog img').src=key+'/'+index+'.jpg';
+ const hash='#'+key+'/'+index;
+ if(location.hash!==hash)history.replaceState(history.state,'',hash);
+ clearTimeout(copyTimer);
+ copyButton.textContent=copyLabel;
+ $('#jpeg').href=$('dialog img').src=key+'/'+index+'.jpg';
  $('dialog img').alt=albums[key][0]+' '+index;
  $('output').textContent=index+' / '+total;
+ if(!viewer.open)viewer.showModal();
 }
-$('#close').onclick=()=>viewer.close();
+function exitPhoto(){
+ viewer.close();
+ history.replaceState(null,'','#'+key);
+}
+$('#close').onclick=exitPhoto;
+viewer.oncancel=e=>{e.preventDefault();exitPhoto()};
+copyButton.onclick=async()=>{
+ const link='https://lingyuxie.github.io/jen-and-darren/#'+key+'/'+index;
+ try{
+  await navigator.clipboard.writeText(link);
+  copyButton.textContent='已复制 · Copied';
+  clearTimeout(copyTimer);
+  copyTimer=setTimeout(()=>copyButton.textContent=copyLabel,1800);
+ }catch{window.prompt('复制链接 / Copy link',link)}
+};
 $('#prev').onclick=()=>show(index-1);
 $('#next').onclick=()=>show(index+1);
 viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};
