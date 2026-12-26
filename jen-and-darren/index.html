@@ -119,7 +119,7 @@ themeButton.onclick=()=>{
 };
 const ids={};
 for(const [name,album] of Object.entries(albums)){
- ids[name]=Array.from({length:album[2]},(_,i)=>i+1).filter(i=>name!=='engagement'||i!==33);
+ ids[name]=Array.from({length:album[2]},(_,i)=>i+1).filter(i=>name!=='engagement'||![33,34].includes(i));
  album[2]=ids[name].length;
 }
 let key,index,total,position;
