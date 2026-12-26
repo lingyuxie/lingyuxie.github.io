@@ -117,11 +117,16 @@ themeButton.onclick=()=>{
  setTheme(dark);
  try{localStorage.setItem('theme',dark?'dark':'light')}catch{}
 };
-let key,index,total;
+const ids={};
+for(const [name,album] of Object.entries(albums)){
+ ids[name]=Array.from({length:album[2]},(_,i)=>i+1).filter(i=>name!=='engagement'||i!==33);
+ album[2]=ids[name].length;
+}
+let key,index,total,position;
 function render(){
  const [album,number,...extra]=location.hash.slice(1).split('/');
  const photo=Number(number);
- const valid=Object.hasOwn(albums,album)&&!extra.length&&Number.isInteger(photo)&&photo>0&&photo<=albums[album][2];
+ const valid=Object.hasOwn(albums,album)&&!extra.length&&ids[album].includes(photo);
  if(!valid) viewer.close();
  if(key===album){
   if(valid) show(photo);
@@ -144,7 +149,7 @@ function render(){
  }else{
  const [en,cn,n]=albums[key];total=n;
  $('p').textContent=en+' · '+cn+' / '+(n?n+' photos':'Coming soon · 敬请期待');
- for(let i=1;i<=n;i++){
+ for(const i of ids[key]){
  const b=document.createElement('a');
  b.href='#'+key+'/'+i;
  b.innerHTML='<img loading="lazy" src="'+key+'/thumb/'+i+'.jpg" alt="'+en+' · '+cn+' '+i+'">';
@@ -158,14 +163,15 @@ function render(){
 let copyTimer;
 const copyButton=$('#copy'),copyLabel=copyButton.textContent;
 function show(i){
- index=(i-1+total)%total+1;
+ index=i;
+ position=ids[key].indexOf(i);
  const hash='#'+key+'/'+index;
  if(location.hash!==hash)history.replaceState(history.state,'',hash);
  clearTimeout(copyTimer);
  copyButton.textContent=copyLabel;
  $('#jpeg').href=$('dialog img').src=key+'/'+index+'.jpg';
  $('dialog img').alt=albums[key][0]+' '+index;
- $('output').textContent=index+' / '+total;
+ $('output').textContent=(position+1)+' / '+total;
  if(!viewer.open)viewer.showModal();
 }
 function exitPhoto(){
@@ -183,12 +189,13 @@ copyButton.onclick=async()=>{
   copyTimer=setTimeout(()=>copyButton.textContent=copyLabel,1800);
  }catch{window.prompt('复制链接 / Copy link',link)}
 };
-$('#prev').onclick=()=>show(index-1);
-$('#next').onclick=()=>show(index+1);
-viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};
+function step(delta){show(ids[key][(position+delta+total)%total])}
+$('#prev').onclick=()=>step(-1);
+$('#next').onclick=()=>step(1);
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
 let start;
 viewer.ontouchstart=e=>start=e.touches[0].clientX;
-viewer.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)show(index-Math.sign(dx))};
+viewer.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)step(-Math.sign(dx))};
 window.onhashchange=render;
 render();
 </script>
