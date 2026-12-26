@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jennifer &amp; Darren</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(92%,1140px);background:#faf9f5;color:#313b33;font:15px/1.5 system-ui,sans-serif;padding-bottom:64px}
+nav{display:flex;justify-content:space-between;padding:25px 0;border-bottom:1px solid #d9dcd3}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+button{border:0;padding:0;background:none}
+a:hover{text-decoration:underline}
+header{text-align:center;margin:64px 0 44px}
+h1,h2{font:normal clamp(36px,7vw,88px)/1.15 Georgia,serif;letter-spacing:-.045em;margin:0}
+h2{font-size:32px;margin:18px 0 4px}
+small{font-size:13px;letter-spacing:.08em;color:#596453}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cover{aspect-ratio:4/5;overflow:hidden;background:#e5e8de;display:grid;place-items:center}
+.cover span{font:italic 68px Georgia;color:#65765f}
+main img{display:block;min-height:0;min-width:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+main a:hover img,main button:hover img{transform:scale(1.03)}
+.grid{grid-template-columns:repeat(4,1fr);gap:10px}
+.grid button{width:100%;min-width:0;aspect-ratio:1;overflow:hidden;background:#edeae4}
+dialog{padding:0;background:#151613;color:white;border:0;width:100%;max-width:none;height:100dvh;max-height:none}
+dialog[open]{display:grid;grid-template-rows:1fr 64px;place-items:center}
+body:has(dialog[open]){overflow:hidden}
+dialog img{width:100%;height:calc(100dvh - 64px);object-fit:contain}
+dialog button{font-size:26px;width:50px;height:50px}
+#close{position:absolute;right:14px;top:14px;background:#15161399;border-radius:50%}
+output{display:inline-block;width:120px;text-align:center}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:32px}.cover{aspect-ratio:5/4}.grid{grid-template-columns:repeat(2,1fr);gap:5px}header{margin:42px 0 32px}}
+</style>
+<nav><a id="back" href="../">← Ling Yu</a><small>J &amp; D</small></nav>
+<header><h1>Jennifer <i>&amp;</i> Darren</h1><p></p></header>
+<main></main>
+<dialog aria-label="照片 / Photo"><button id="close" aria-label="关闭 / Close">×</button><img alt=""><div><button id="prev" aria-label="上一张 / Previous">←</button><output></output><button id="next" aria-label="下一张 / Next">→</button></div></dialog>
+<script>
+const albums={proposal:['Proposal','求婚',119,1],engagement:['Engagement','订婚',120,32],wedding:['Wedding','婚礼',0,0]};
+const $=s=>document.querySelector(s),main=$('main'),viewer=$('dialog');
+let key,index,total;
+function render(){
+ viewer.close();
+ key=location.hash.slice(1);
+ const active=Object.hasOwn(albums,key);
+ $('#back').href=active?'./':'../';
+ $('#back').textContent=active?'← Albums · 相册':'← Ling Yu';
+ main.className=active?'grid':'';
+ main.replaceChildren();
+ if(!active){
+ $('p').textContent='Photo albums · 相册';
+ for(const [k,[en,cn,n,cover]] of Object.entries(albums)){
+ const card=document.createElement('a');
+ card.href='#'+k;
+ card.innerHTML='<div class="cover">'+(n?'<img alt="" src="'+k+'/thumb/'+cover+'.jpg">':'<span>J & D</span>')+'</div><h2>'+en+'</h2><small>'+cn+' · '+(n?n+' photos':'Coming soon · 敬请期待')+'</small>';
+ main.append(card);
+ }
+ }else{
+ const [en,cn,n]=albums[key];total=n;
+ $('p').textContent=en+' · '+cn+' / '+(n?n+' photos':'Coming soon · 敬请期待');
+ for(let i=1;i<=n;i++){
+ const b=document.createElement('button');
+ b.innerHTML='<img loading="lazy" src="'+key+'/thumb/'+i+'.jpg" alt="'+en+' · '+cn+' '+i+'">';
+ b.onclick=()=>{show(i);viewer.showModal()};
+ main.append(b);
+ }
+ }
+ window.scrollTo(0,0);
+}
+function show(i){
+ index=(i-1+total)%total+1;
+ $('dialog img').src=key+'/'+index+'.jpg';
+ $('dialog img').alt=albums[key][0]+' '+index;
+ $('output').textContent=index+' / '+total;
+}
+$('#close').onclick=()=>viewer.close();
+$('#prev').onclick=()=>show(index-1);
+$('#next').onclick=()=>show(index+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};
+let start;
+viewer.ontouchstart=e=>start=e.touches[0].clientX;
+viewer.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)show(index-Math.sign(dx))};
+window.onhashchange=render;
+render();
+</script>
+</html>
