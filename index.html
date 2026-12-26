@@ -25,12 +25,20 @@ footer{border-top:1px solid var(--line);padding:24px 0 32px;font-size:14px}
 .dark .moon,body:not(.dark) .day{display:none}
 @media(max-width:600px){header{padding:20px 0}.land{margin-top:60px;width:145%;margin-left:-22%}figure{overflow:hidden}nav{gap:10px;font-size:13px}header>svg{width:32px}nav button{width:32px;height:32px}}
 figure{margin:0}
+
+.album{display:flex;align-items:center;gap:22px;margin-top:36px;padding:18px 0;border-top:1px solid var(--line);font:clamp(22px,3vw,34px) Georgia}
+.album img{width:120px;height:84px;object-fit:cover;border-radius:3px}
+.album small{display:block;font:11px system-ui;letter-spacing:.14em;margin-bottom:7px;color:var(--blue)}
+.album b{margin-left:auto;color:var(--blue);font-weight:400}
+.album:hover{color:var(--blue);text-decoration:none}
+main{padding:32px 0 12px}
+@media(max-width:600px){.album{gap:12px}.album img{width:72px;height:76px}.album small{font-size:9px}.album{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
 <svg width="48" height="36" viewBox="0 0 48 36" fill="none" stroke="var(--blue)" stroke-width="4" aria-label="LY" role="img"><path d="M4 4v26h15M20 5L32 19L44 5M32 19V32"/></svg>
-<nav><a href="jen-and-darren/" style="font-size:14px">Jennifer &amp; Darren</a><a href="https://github.com/lingyuxie">GitHub ↗</a>
+<nav><a href="https://github.com/lingyuxie">GitHub ↗</a>
 <button aria-label="Dark mode" aria-pressed="false">
 <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
 <path class="moon" d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/>
@@ -47,6 +55,7 @@ figure{margin:0}
 <path d="M0 132 Q150 42 310 137 T620 118 T1000 102"/>
 </g></svg>
 </figure>
+<a class="album" href="jen-and-darren/"><img src="jen-and-darren/proposal/thumb/30.jpg" alt=""><span><small>PHOTO ALBUMS · 相册</small>Jennifer <i>&amp;</i> Darren</span><b>→</b></a>
 </main>
 <footer><span>© 2026 Ling Yu</span><a href="https://github.com/lingyuxie?tab=repositories">Repositories ↗</a></footer>
 <script>

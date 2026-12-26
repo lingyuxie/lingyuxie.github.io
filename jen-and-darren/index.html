@@ -29,13 +29,55 @@ dialog button{font-size:26px;width:50px;height:50px}
 #close{position:absolute;right:14px;top:14px;background:#15161399;border-radius:50%}
 output{display:inline-block;width:120px;text-align:center}
 @media(max-width:700px){main{grid-template-columns:1fr;gap:32px}.cover{aspect-ratio:5/4}.grid{grid-template-columns:repeat(2,1fr);gap:5px}header{margin:42px 0 32px}}
+
+body{background:#faf8f2;color:#323a30;width:min(90%,1180px)}
+nav{align-items:center;font-size:14px;padding:20px 0;border:0}
+nav small{font:italic 23px Georgia;letter-spacing:-1px}
+header{margin:0 0 36px}
+header:not(.inside){display:grid;grid-template-columns:40% 60%;background:#ebeadf;align-items:center}
+.hero{width:100%;height:clamp(380px,38vw,540px);object-fit:cover;object-position:51% 50%}
+h1{font-size:clamp(54px,6.8vw,92px);line-height:.96}
+h1 i{color:#987451;font-size:.78em}
+.intro{padding:32px 10px}
+.intro small,.label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.intro small{margin-bottom:32px}
+.intro p{margin:28px 0 0;font:16px Georgia;letter-spacing:.24em;color:#636853}
+.inside{margin:35px 0}
+.inside h1{font-size:clamp(40px,5vw,65px)}
+.inside small,.inside .hero{display:none}
+.inside p{letter-spacing:.08em}
+main a{min-width:0;text-decoration:none!important}
+.cover{aspect-ratio:4/5;position:relative}
+.cover img{position:absolute;inset:0;object-position:center 49%}
+.cover:after{content:attr(data-no);position:absolute;top:14px;left:14px;font:italic 18px Georgia;background:#faf8f2;color:#4e5747;padding:9px;border-radius:50%}
+h2{display:flex;justify-content:space-between;align-items:center;margin-top:15px}
+h2:after{content:'↗';font:22px system-ui;color:#88694b}
+.label{padding-bottom:14px;border-bottom:1px solid #cccaba;margin-bottom:22px}
+.grid{gap:8px}
+.grid button{position:relative}
+.grid img{position:absolute;inset:0}
+footer{margin-top:56px;padding-top:25px;border-top:1px solid #cccaba;text-align:center;font:italic 22px Georgia}
+@media(max-width:700px){
+header:not(.inside){display:flex;flex-direction:column-reverse}
+.hero{height:auto;aspect-ratio:1.26}
+.intro{padding:25px 0}
+h1{font-size:clamp(30px,9vw,54px)}
+.intro br{display:none}
+.intro small{margin-bottom:16px;font-size:10px}
+.intro p{margin-top:15px;font-size:13px}
+.cover{aspect-ratio:4/4.4}
+.grid{gap:5px}
+header{margin-bottom:26px}
+}
+@media(prefers-reduced-motion:reduce){main img{transition:none}}
 </style>
 <nav><a id="back" href="../">← Ling Yu</a><small>J &amp; D</small></nav>
-<header><h1>Jennifer <i>&amp;</i> Darren</h1><p></p></header>
-<main></main>
+<header><div class="intro"><small>The photo collection</small><h1>Jennifer <br><i>&amp;</i> Darren</h1><p></p></div><img class="hero" src="proposal/30.jpg" alt="Jennifer and Darren · 两人的合影"></header>
+<div class="label">Albums &nbsp; / &nbsp; 相册</div>
+<main></main><footer>Jennifer &amp; Darren</footer>
 <dialog aria-label="照片 / Photo"><button id="close" aria-label="关闭 / Close">×</button><img alt=""><div><button id="prev" aria-label="上一张 / Previous">←</button><output></output><button id="next" aria-label="下一张 / Next">→</button></div></dialog>
 <script>
-const albums={proposal:['Proposal','求婚',119,1],engagement:['Engagement','订婚',120,32],wedding:['Wedding','婚礼',0,0]};
+const albums={proposal:['Proposal','求婚',119,20],engagement:['Engagement','订婚',120,25],wedding:['Wedding','婚礼',0,0]};
 const $=s=>document.querySelector(s),main=$('main'),viewer=$('dialog');
 let key,index,total;
 function render(){
@@ -45,13 +87,13 @@ function render(){
  $('#back').href=active?'./':'../';
  $('#back').textContent=active?'← Albums · 相册':'← Ling Yu';
  main.className=active?'grid':'';
- main.replaceChildren();
+ main.replaceChildren(); $('header').className=active?'inside':''; $('.label').hidden=active; $('.label').style.display=active?'none':'';
  if(!active){
- $('p').textContent='Photo albums · 相册';
+ $('p').textContent='珍藏时光';
  for(const [k,[en,cn,n,cover]] of Object.entries(albums)){
  const card=document.createElement('a');
  card.href='#'+k;
- card.innerHTML='<div class="cover">'+(n?'<img alt="" src="'+k+'/thumb/'+cover+'.jpg">':'<span>J & D</span>')+'</div><h2>'+en+'</h2><small>'+cn+' · '+(n?n+' photos':'Coming soon · 敬请期待')+'</small>';
+ card.innerHTML='<div class="cover" data-no="0'+(main.children.length+1)+'"><img alt="" src="'+(n?k+'/'+cover:'engagement/69')+'.jpg"></div><h2>'+en+'</h2><small>'+cn+' · '+(n?n+' photos':'Coming soon · 敬请期待')+'</small>';
  main.append(card);
  }
  }else{
