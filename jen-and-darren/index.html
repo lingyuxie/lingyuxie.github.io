@@ -70,8 +70,27 @@ h1{font-size:clamp(30px,9vw,54px)}
 header{margin-bottom:26px}
 }
 @media(prefers-reduced-motion:reduce){main img{transition:none}}
+nav small{margin-left:auto;margin-right:18px}
+#theme{width:42px;height:42px;border:1px solid #999d8c;border-radius:50%;display:grid;place-items:center}
+#theme:hover{border-color:currentColor}
+.dark .moon,html:not(.dark) .sun{display:none}
+html.dark,.dark body{background:#141915;color:#f6f1e6;color-scheme:dark}
+.dark header:not(.inside),.dark .cover,.dark .grid button{background:#232c25}
+.dark small,.dark .intro p,.dark .label{color:#c2ccb9}
+.dark h1 i,.dark h2:after,.dark #theme{color:#e6be8c}
+.dark footer,.dark .label,.dark #theme:not(:hover){border-color:#536053}
+.dark .cover:after{background:#202922;color:#f6f1e6}
+.dark dialog{background:#090c0a;color:#f6f1e6}
 </style>
-<nav><a id="back" href="../index.html">← Ling Yu</a><small>J &amp; D</small></nav>
+<script>
+try{document.documentElement.classList.toggle('dark',localStorage.getItem('theme')==='dark')}catch{}
+</script>
+<nav><a id="back" href="../index.html">← Ling Yu</a><small>J &amp; D</small>
+<button id="theme" aria-label="深色模式 / Dark mode" title="深色模式 / Dark mode" aria-pressed="false">
+<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.6" aria-hidden="true">
+<path class="moon" d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/>
+<g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></g>
+</svg></button></nav>
 <header><div class="intro"><small>The photo collection</small><h1>Jennifer <br><i>&amp;</i> Darren</h1><p></p></div><img class="hero" src="proposal/30.jpg" alt="Jennifer and Darren · 两人的合影"></header>
 <div class="label">Albums &nbsp; / &nbsp; 相册</div>
 <main></main><footer>Jennifer &amp; Darren</footer>
@@ -79,6 +98,22 @@ header{margin-bottom:26px}
 <script>
 const albums={proposal:['Proposal','求婚',119,20],engagement:['Engagement','订婚',120,25],wedding:['Wedding','婚礼',0,0]};
 const $=s=>document.querySelector(s),main=$('main'),viewer=$('dialog');
+const themeButton=$('#theme'),root=document.documentElement;
+function setTheme(dark){
+ root.classList.toggle('dark',dark);
+ themeButton.setAttribute('aria-pressed',String(dark));
+}
+function syncTheme(){
+ try{setTheme(localStorage.getItem('theme')==='dark')}catch{}
+}
+syncTheme();
+window.addEventListener('pageshow',syncTheme);
+window.addEventListener('storage',syncTheme);
+themeButton.onclick=()=>{
+ const dark=!root.classList.contains('dark');
+ setTheme(dark);
+ try{localStorage.setItem('theme',dark?'dark':'light')}catch{}
+};
 let key,index,total;
 function render(){
  viewer.close();
