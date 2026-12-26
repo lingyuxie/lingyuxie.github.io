@@ -71,7 +71,7 @@ header{margin-bottom:26px}
 }
 @media(prefers-reduced-motion:reduce){main img{transition:none}}
 </style>
-<nav><a id="back" href="../">← Ling Yu</a><small>J &amp; D</small></nav>
+<nav><a id="back" href="../index.html">← Ling Yu</a><small>J &amp; D</small></nav>
 <header><div class="intro"><small>The photo collection</small><h1>Jennifer <br><i>&amp;</i> Darren</h1><p></p></div><img class="hero" src="proposal/30.jpg" alt="Jennifer and Darren · 两人的合影"></header>
 <div class="label">Albums &nbsp; / &nbsp; 相册</div>
 <main></main><footer>Jennifer &amp; Darren</footer>
@@ -84,7 +84,7 @@ function render(){
  viewer.close();
  key=location.hash.slice(1);
  const active=Object.hasOwn(albums,key);
- $('#back').href=active?'./':'../';
+ $('#back').href=active?'index.html':'../index.html';
  $('#back').textContent=active?'← Albums · 相册':'← Ling Yu';
  main.className=active?'grid':'';
  main.replaceChildren(); $('header').className=active?'inside':''; $('.label').hidden=active; $('.label').style.display=active?'none':'';
